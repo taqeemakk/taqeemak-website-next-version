@@ -275,6 +275,8 @@
       "paid": "تم الدفع",
       "active": "مفعل",
       "expired": "منتهى",
+      "renewed": "تم تجديده",
+      "notActive": "غير مفعل",
       "inProgress": "جارى التنفيذ",
       "resolved": "تم الحل",
       "cancelled": "ملغي",

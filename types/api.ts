@@ -312,6 +312,23 @@ export interface GetCustomerPaymentsResponse {
   timestamp: string;
 }
 
+// Customer License (from GET /api/v1/certificates/customer/{customerId})
+export interface CustomerLicense {
+  Ce_ID: string;
+  /** The order number, for licenses bought with an order */
+  Ce_Name: string | null;
+  Ce_OrderID: string | null;
+  Ce_KeyInfo: string;
+  Ce_CreateAt: string;
+  Ce_ExpireDate: string;
+  /** Waiting for a payment, or taken back by a refund */
+  Ce_IsHold: boolean;
+  /** False once a renewal replaced it */
+  Ce_IsActive: boolean;
+}
+
+export type GetCustomerLicensesResponse = ApiResponse<{ items: CustomerLicense[] }>;
+
 export interface ApiError {
   success: boolean;
   message: string;

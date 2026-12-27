@@ -275,6 +275,8 @@
       "paid": "Paid",
       "active": "Active",
       "expired": "Expired",
+      "renewed": "Renewed",
+      "notActive": "Not active",
       "inProgress": "In Progress",
       "resolved": "Resolved",
       "cancelled": "Cancelled",

@@ -306,11 +306,6 @@
     "photoUpdated": "Profile photo updated",
     "product": "Product",
     "qty": "Qty",
-    "methods": {
-      "1": "PayPal",
-      "2": "Stripe",
-      "3": "Vodafone Cash"
-    },
     "shipping": "Shipping",
     "awaitingShipment": "Preparing",
     "track": "Track"

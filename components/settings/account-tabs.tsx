@@ -84,7 +84,7 @@ function ShipmentCell({ order }: { order: CustomerOrder }) {
 }
 
 export function AccountTabs() {
-  const { dict } = useI18n();
+  const { dict, locale } = useI18n();
   const { account, common, support } = dict;
   const st = account.st;
   const router = useRouter();
@@ -131,7 +131,6 @@ export function AccountTabs() {
     HIGH: [support.pris[1], "warn"],
     CRITICAL: [support.pris[2], "danger"],
   };
-  const methods = account.methods as Record<string, string>;
 
   const orderColumns: Column<CustomerOrder>[] = [
     { header: account.orderNo, cell: (o) => <Mono>{o.Or_No}</Mono> },
@@ -153,7 +152,7 @@ export function AccountTabs() {
     { header: account.payNo, cell: (p) => <Mono>{p.Pa_No}</Mono> },
     {
       header: account.method,
-      cell: (p) => methods[String(p.Pa_MethodID)] ?? "—",
+      cell: (p) => (locale === "ar" ? p.Methods?.Me_NameAr : p.Methods?.Me_NameEn) || "—",
     },
     {
       header: account.total,
@@ -163,7 +162,12 @@ export function AccountTabs() {
     { header: account.payDate, cell: (p) => formatDate(p.Pa_Date) },
     {
       header: account.status,
-      cell: () => <StatusBadge tone="success">{st.paid}</StatusBadge>,
+      cell: (p) =>
+        p.Pa_IsActive ? (
+          <StatusBadge tone="success">{st.paid}</StatusBadge>
+        ) : (
+          <StatusBadge tone="danger">{st.cancelled}</StatusBadge>
+        ),
     },
     {
       header: account.viewDoc,

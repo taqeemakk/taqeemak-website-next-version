@@ -293,7 +293,9 @@ export interface CustomerPayment {
   Pa_Photo: string | null;
   Pa_CreateAt: string;
   Pa_CreateBy: string;
+  /** False once the payment was refunded */
   Pa_IsActive: boolean;
+  Methods?: { Me_NameAr: string | null; Me_NameEn: string | null };
   Orders: {
     Products: {
       Pr_Photos: string[];

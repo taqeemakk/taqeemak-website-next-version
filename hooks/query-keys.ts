@@ -9,5 +9,6 @@ export const queryKeys = {
   customer: (customerId: string | undefined) => ["customer", customerId] as const,
   orders: (customerId: string | undefined) => ["customer", customerId, "orders"] as const,
   payments: (customerId: string | undefined) => ["customer", customerId, "payments"] as const,
+  licenses: (customerId: string | undefined) => ["customer", customerId, "licenses"] as const,
   tickets: (customerId: string | undefined) => ["customer", customerId, "tickets"] as const,
 };

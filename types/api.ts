@@ -293,7 +293,9 @@ export interface CustomerPayment {
   Pa_Photo: string | null;
   Pa_CreateAt: string;
   Pa_CreateBy: string;
+  /** False once the payment was refunded */
   Pa_IsActive: boolean;
+  Methods?: { Me_NameAr: string | null; Me_NameEn: string | null };
   Orders: {
     Products: {
       Pr_Photos: string[];
@@ -311,6 +313,23 @@ export interface GetCustomerPaymentsResponse {
   data: CustomerPayment[];
   timestamp: string;
 }
+
+// Customer License (from GET /api/v1/certificates/customer/{customerId})
+export interface CustomerLicense {
+  Ce_ID: string;
+  /** The order number, for licenses bought with an order */
+  Ce_Name: string | null;
+  Ce_OrderID: string | null;
+  Ce_KeyInfo: string;
+  Ce_CreateAt: string;
+  Ce_ExpireDate: string;
+  /** Waiting for a payment, or taken back by a refund */
+  Ce_IsHold: boolean;
+  /** False once a renewal replaced it */
+  Ce_IsActive: boolean;
+}
+
+export type GetCustomerLicensesResponse = ApiResponse<{ items: CustomerLicense[] }>;
 
 export interface ApiError {
   success: boolean;

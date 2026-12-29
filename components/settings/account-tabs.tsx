@@ -12,12 +12,14 @@ import {
 } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
+  useCustomerLicenses,
   useCustomerOrders,
   useCustomerPayments,
   useCustomerTickets,
 } from "@/hooks/use-customer-data";
 import { useI18n } from "@/i18n/dictionary-provider";
 import type {
+  CustomerLicense,
   CustomerOrder,
   CustomerPayment,
   CustomerTicket,
@@ -82,7 +84,7 @@ function ShipmentCell({ order }: { order: CustomerOrder }) {
 }
 
 export function AccountTabs() {
-  const { dict } = useI18n();
+  const { dict, locale } = useI18n();
   const { account, common, support } = dict;
   const st = account.st;
   const router = useRouter();
@@ -94,6 +96,7 @@ export function AccountTabs() {
 
   const orders = useCustomerOrders();
   const payments = useCustomerPayments();
+  const licenses = useCustomerLicenses();
   const tickets = useCustomerTickets();
 
   const setTab = (next: string) => {
@@ -128,7 +131,6 @@ export function AccountTabs() {
     HIGH: [support.pris[1], "warn"],
     CRITICAL: [support.pris[2], "danger"],
   };
-  const methods = account.methods as Record<string, string>;
 
   const orderColumns: Column<CustomerOrder>[] = [
     { header: account.orderNo, cell: (o) => <Mono>{o.Or_No}</Mono> },
@@ -150,7 +152,7 @@ export function AccountTabs() {
     { header: account.payNo, cell: (p) => <Mono>{p.Pa_No}</Mono> },
     {
       header: account.method,
-      cell: (p) => methods[String(p.Pa_MethodID)] ?? "—",
+      cell: (p) => (locale === "ar" ? p.Methods?.Me_NameAr : p.Methods?.Me_NameEn) || "—",
     },
     {
       header: account.total,
@@ -160,7 +162,12 @@ export function AccountTabs() {
     { header: account.payDate, cell: (p) => formatDate(p.Pa_Date) },
     {
       header: account.status,
-      cell: () => <StatusBadge tone="success">{st.paid}</StatusBadge>,
+      cell: (p) =>
+        p.Pa_IsActive ? (
+          <StatusBadge tone="success">{st.paid}</StatusBadge>
+        ) : (
+          <StatusBadge tone="danger">{st.cancelled}</StatusBadge>
+        ),
     },
     {
       header: account.viewDoc,
@@ -178,6 +185,36 @@ export function AccountTabs() {
           "—"
         ),
     },
+  ];
+  const licenseStatus = (l: CustomerLicense): [string, Tone] => {
+    if (l.Ce_IsHold) return [st.notActive, "warn"];
+    if (!l.Ce_IsActive) return [st.renewed, "info"];
+    if (new Date(l.Ce_ExpireDate) <= new Date()) return [st.expired, "danger"];
+    return [st.active, "success"];
+  };
+  const licenseColumns: Column<CustomerLicense>[] = [
+    {
+      header: account.licNo,
+      // One click selects the whole key, to copy it into the device
+      cell: (l) =>
+        l.Ce_IsHold ? (
+          "—"
+        ) : (
+          <span dir="ltr" className="font-mono font-medium select-all">
+            {l.Ce_KeyInfo}
+          </span>
+        ),
+    },
+    {
+      header: account.status,
+      cell: (l) => {
+        const [label, tone] = licenseStatus(l);
+        return <StatusBadge tone={tone}>{label}</StatusBadge>;
+      },
+    },
+    { header: account.orderNo, cell: (l) => <Mono>{(l.Ce_OrderID && l.Ce_Name) || "—"}</Mono> },
+    { header: account.issue, cell: (l) => formatDate(l.Ce_CreateAt) },
+    { header: account.expiry, cell: (l) => formatDate(l.Ce_ExpireDate) },
   ];
   const ticketColumns: Column<CustomerTicket>[] = [
     { header: account.ticketNo, cell: (t) => <Mono>{t.Ti_No}</Mono> },
@@ -205,7 +242,7 @@ export function AccountTabs() {
   const counts: Record<Tab, number | undefined> = {
     orders: orders.data?.length,
     payments: payments.data?.length,
-    licenses: 0,
+    licenses: licenses.data?.length,
     tickets: tickets.data?.length,
   };
   const shared = {
@@ -260,11 +297,17 @@ export function AccountTabs() {
           onRetry={payments.refetch}
         />
       </TabsContent>
-      <TabsContent value="licenses">
-        {/* No licenses endpoint exists yet in the backend. */}
-        <div className="rounded-[20px] border bg-card p-12 text-center text-muted-foreground">
-          {account.noLicenses}
-        </div>
+      <TabsContent value="licenses" className="overflow-x-auto">
+        <DataTable
+          {...shared}
+          emptyLabel={account.noLicenses}
+          columns={licenseColumns}
+          rows={licenses.data}
+          rowKey={(l) => l.Ce_ID}
+          isPending={licenses.isPending}
+          isError={licenses.isError}
+          onRetry={licenses.refetch}
+        />
       </TabsContent>
       <TabsContent value="tickets" className="overflow-x-auto">
         <DataTable

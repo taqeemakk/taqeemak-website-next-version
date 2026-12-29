@@ -1,6 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { getCustomerLicenses } from "@/services/license.service";
 import { getCustomerOrders } from "@/services/order.service";
 import { getCustomerPayments } from "@/services/payment.service";
 import { getCustomerTickets } from "@/services/ticket.service";
@@ -28,6 +29,17 @@ export function useCustomerPayments() {
     enabled: !!user,
     staleTime: STALE_TIME,
     select: (res) => res.data,
+  });
+}
+
+export function useCustomerLicenses() {
+  const { user } = useCurrentUser();
+  return useQuery({
+    queryKey: queryKeys.licenses(user?.Cu_ID),
+    queryFn: () => getCustomerLicenses(user!.Cu_ID),
+    enabled: !!user,
+    staleTime: STALE_TIME,
+    select: (res) => res.data.items,
   });
 }
 

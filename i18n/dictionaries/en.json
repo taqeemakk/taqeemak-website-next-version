@@ -15,7 +15,7 @@
   },
   "common": {
     "rs": "R.S",
-    "month": "/ Month",
+    "perYear": "/ Year",
     "orderNow": "Order Now",
     "limited": "Limited Offer",
     "bookTrial": "Book a Free Trial",
@@ -275,6 +275,8 @@
       "paid": "Paid",
       "active": "Active",
       "expired": "Expired",
+      "renewed": "Renewed",
+      "notActive": "Not active",
       "inProgress": "In Progress",
       "resolved": "Resolved",
       "cancelled": "Cancelled",
@@ -304,11 +306,6 @@
     "photoUpdated": "Profile photo updated",
     "product": "Product",
     "qty": "Qty",
-    "methods": {
-      "1": "PayPal",
-      "2": "Stripe",
-      "3": "Vodafone Cash"
-    },
     "shipping": "Shipping",
     "awaitingShipment": "Preparing",
     "track": "Track"

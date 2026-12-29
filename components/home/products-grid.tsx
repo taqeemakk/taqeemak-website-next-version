@@ -13,6 +13,9 @@ export const productName = (p: ProductItem, locale: string) => (locale === "ar" 
 export const currencyLabel = (p: ProductItem, locale: string, fallback: string) =>
   (locale === "ar" ? p.Currencies?.Cr_NameAr : p.Currencies?.Cr_NameEn) || fallback;
 
+/** Licenses run for one year; devices are bought once. */
+const isLicense = (p: ProductItem) => String(p.Pr_Type ?? "").toUpperCase() === "CERTIFICATE";
+
 export function ProductPhoto({ product, sizes }: { product: ProductItem; sizes: string }) {
   const src = product.Pr_Photos?.[0];
   if (!src) {
@@ -70,7 +73,9 @@ export function ProductsGrid() {
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[17px] font-bold">
                   {product.Pr_Price} {currencyLabel(product, locale, dict.common.rs)}{" "}
-                  <span className="text-sm font-medium text-muted-foreground">{dict.common.month}</span>
+                  {isLicense(product) && (
+                    <span className="text-sm font-medium text-muted-foreground">{dict.common.perYear}</span>
+                  )}
                 </span>
                 <span className="rounded-lg bg-primary px-3.5 py-2 text-sm font-bold text-white group-hover:bg-deep">
                   {dict.common.orderNow}

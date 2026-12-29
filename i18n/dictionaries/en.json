@@ -15,7 +15,7 @@
   },
   "common": {
     "rs": "R.S",
-    "month": "/ Month",
+    "perYear": "/ Year",
     "orderNow": "Order Now",
     "limited": "Limited Offer",
     "bookTrial": "Book a Free Trial",
